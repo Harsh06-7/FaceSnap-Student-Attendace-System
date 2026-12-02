@@ -47,3 +47,6 @@ The browser camera requires HTTPS on a public host. Face photos and attendance r
 - Student face images must contain exactly one detectable face. Attendance scans can include multiple faces.
 
 `Requirements.txt` is for the web app. The original desktop screenshots and image assets are retained as project history and are not used by the web interface.
+
+## The Website link will be provided
+
