@@ -1,0 +1,16 @@
+services:
+  facesnap:
+    build: .
+    ports:
+      - "127.0.0.1:5000:5000"
+    environment:
+      FACESNAP_USERNAME: ${FACESNAP_USERNAME:?Set FACESNAP_USERNAME in .env}
+      FACESNAP_PASSWORD: ${FACESNAP_PASSWORD:?Set FACESNAP_PASSWORD in .env}
+      FACESNAP_SECRET_KEY: ${FACESNAP_SECRET_KEY:?Set FACESNAP_SECRET_KEY in .env}
+      FACESNAP_COOKIE_SECURE: ${FACESNAP_COOKIE_SECURE:-false}
+    volumes:
+      - facesnap_data:/data
+    restart: unless-stopped
+
+volumes:
+  facesnap_data:

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f9">
+  <title>{% block title %}FaceSnap{% endblock %} | FaceSnap</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body data-csrf="{{ csrf_token() }}">
+  {% if session.get("logged_in") %}
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="{{ url_for('dashboard') }}" aria-label="FaceSnap dashboard">
+        <span class="brand-mark">F</span>
+        <span>facesnap<small>ATTENDANCE</small></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <span class="nav-label">WORKSPACE</span>
+        <a class="nav-link {% if page == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">
+          <span class="nav-icon">01</span> Overview
+        </a>
+        <a class="nav-link {% if page == 'students' %}active{% endif %}" href="{{ url_for('students') }}">
+          <span class="nav-icon">02</span> Students
+        </a>
+        <a class="nav-link {% if page == 'attendance' %}active{% endif %}" href="{{ url_for('attendance') }}">
+          <span class="nav-icon">03</span> Attendance
+        </a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="privacy-note"><span class="privacy-dot"></span><span>Protected workspace<small>Records require sign-in</small></span></div>
+        <form action="{{ url_for('logout') }}" method="post">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+          <button class="sign-out" type="submit"><span aria-hidden="true">↗</span> Sign out</button>
+        </form>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark">F</span> facesnap</div>
+        <span class="topbar-date">{{ today if today is defined else "" }}</span>
+      </header>
+      <div class="content-wrap">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="flash-stack" aria-live="polite">
+              {% for category, message in messages %}
+                <div class="flash flash-{{ category }}" role="status">
+                  <span>{{ message }}</span><button type="button" class="flash-close" aria-label="Dismiss notification">×</button>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+  </div>
+  {% else %}
+  <main class="login-layout">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack login-flashes" aria-live="polite">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}" role="status">
+              <span>{{ message }}</span><button type="button" class="flash-close" aria-label="Dismiss notification">×</button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block login_content %}{% endblock %}
+  </main>
+  {% endif %}
+</body>
+</html>

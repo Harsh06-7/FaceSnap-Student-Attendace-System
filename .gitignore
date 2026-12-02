@@ -1,0 +1,25 @@
+# Python virtual environments
+venv/
+.venv/
+.venv*/
+
+# Python and IDE generated files
+__pycache__/
+*.py[cod]
+.idea/
+.vscode/
+
+# Local attendance records and registered student details
+attendance.csv
+registered_students.csv
+student_images/
+
+# Local deployment secrets
+.env
+.env.*
+!.env.example
+
+# Build artifacts
+build/
+dist/
+*.spec

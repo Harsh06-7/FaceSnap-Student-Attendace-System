@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Students{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <span class="eyebrow">YOUR WORKSPACE / STUDENTS</span>
+    <h1>Student directory</h1>
+    <p>Manage registrations and the face photos used for verification.</p>
+  </div>
+  <a class="button button-secondary" href="{{ url_for('export_students') }}">↓ Export CSV</a>
+</section>
+
+<section class="panel registration-panel" id="add-student">
+  <div class="panel-heading">
+    <div><span class="eyebrow">NEW REGISTRATION</span><h2>Add a student</h2></div>
+    <span class="step-badge">01</span>
+  </div>
+  <form method="post" action="{{ url_for('register_student') }}" enctype="multipart/form-data" class="registration-form">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <div class="form-fields">
+      <label>Name<input name="name" type="text" maxlength="100" placeholder="e.g. Alex Morgan" required></label>
+      <label>Roll number<input name="roll_no" type="text" maxlength="50" placeholder="e.g. CS-1024" required></label>
+    </div>
+    <div class="photo-row">
+      <div class="photo-input-wrap">
+        <label class="photo-picker" for="student-photo">
+          <span class="photo-preview" id="student-photo-preview">+</span>
+          <span><strong id="photo-label">Choose a face photo</strong><small>JPG, PNG or WebP · up to 5 MB</small></span>
+          <input id="student-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" required>
+        </label>
+        <button class="text-button" type="button" data-camera-toggle="registration-camera">Use camera instead</button>
+      </div>
+      <div class="camera-controls" id="registration-camera" hidden>
+        <video class="camera-video" data-camera-video playsinline autoplay muted></video>
+        <div class="button-row">
+          <button class="button button-secondary" type="button" data-camera-start>Start camera</button>
+          <button class="button button-secondary" type="button" data-camera-capture disabled>Capture photo</button>
+          <button class="text-button" type="button" data-camera-stop>Close</button>
+        </div>
+      </div>
+      <button class="button button-primary register-submit" type="submit">Add student <span>→</span></button>
+    </div>
+    <p class="form-hint">Use a bright, front-facing photo with one face clearly visible.</p>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="panel-heading list-heading">
+    <div><span class="eyebrow">DIRECTORY / {{ students|length }} TOTAL</span><h2>Registered students</h2></div>
+    <label class="search-box"><span aria-hidden="true">⌕</span><input type="search" data-table-search="student-table" placeholder="Search students" aria-label="Search students"></label>
+  </div>
+  {% if students %}
+  <div class="table-wrap">
+    <table class="data-table" id="student-table">
+      <thead><tr><th>STUDENT</th><th>ROLL NUMBER</th><th>FACE PHOTO</th><th></th></tr></thead>
+      <tbody>
+      {% for student in students %}
+        <tr data-search="{{ student.name|lower }} {{ student.roll_no|lower }}">
+          <td><span class="student-avatar">{{ student.name[:1]|upper }}</span><strong>{{ student.name }}</strong></td>
+          <td class="muted-cell">{{ student.roll_no }}</td>
+          <td><span class="status-pill status-neutral"><span></span> Registered</span></td>
+          <td class="table-action">
+            <form method="post" action="{{ url_for('delete_student', roll_no=student.roll_no) }}" data-confirm="Remove {{ student.name }}? Previous attendance records will be kept.">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+              <button class="icon-button danger-text" type="submit" aria-label="Remove {{ student.name }}" title="Remove student">Remove</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p class="no-results" hidden>No students match your search.</p>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <span class="empty-icon">＋</span><h3>Your directory is empty</h3>
+    <p>Register the first student above to get started.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

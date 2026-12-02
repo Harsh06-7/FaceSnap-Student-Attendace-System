@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Attendance{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <span class="eyebrow">YOUR WORKSPACE / ATTENDANCE</span>
+    <h1>Attendance</h1>
+    <p>Verify faces with your camera, then review and export the records.</p>
+  </div>
+  <a class="button button-secondary" href="{{ url_for('export_attendance') }}">↓ Export CSV</a>
+</section>
+
+<section class="panel scanner-panel" id="scanner">
+  <div class="panel-heading">
+    <div><span class="eyebrow">LIVE VERIFICATION</span><h2>Scan your class</h2></div>
+    <span class="live-label"><span></span> CAMERA SCAN</span>
+  </div>
+  <div class="scanner-layout">
+    <div class="camera-frame">
+      <video id="attendance-video" class="camera-video" playsinline autoplay muted></video>
+      <div class="camera-placeholder" id="attendance-placeholder">
+        <span class="camera-placeholder-icon">◎</span>
+        <strong>Camera is off</strong>
+        <span>Start the camera and position faces in view.</span>
+      </div>
+      <span class="camera-hint">Camera access is requested only when you start a scan.</span>
+    </div>
+    <div class="scanner-info">
+      <span class="eyebrow">HOW IT WORKS</span>
+      <ol class="scan-steps">
+        <li><span>1</span>Allow camera access in your browser.</li>
+        <li><span>2</span>Fit one or more faces in the frame.</li>
+        <li><span>3</span>Capture a frame to mark today’s attendance.</li>
+      </ol>
+      <div class="button-row">
+        <button class="button button-secondary" type="button" id="attendance-start">Start camera</button>
+        <button class="button button-primary" type="button" id="attendance-scan" disabled>Capture &amp; verify <span>→</span></button>
+      </div>
+      <p class="form-hint">Camera access requires HTTPS when this app is hosted publicly.</p>
+      <div class="scan-result" id="scan-result" aria-live="polite" hidden></div>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-heading list-heading">
+    <div><span class="eyebrow">RECORDS / {{ records|length }} TOTAL</span><h2>Attendance history</h2></div>
+    <div class="filter-row">
+      <label class="search-box"><span aria-hidden="true">⌕</span><input type="search" data-table-search="attendance-table" placeholder="Search records" aria-label="Search attendance"></label>
+      <label class="date-filter"><span class="sr-only">Filter by date</span><input type="date" id="attendance-date" value="{{ today }}"></label>
+    </div>
+  </div>
+  {% if records %}
+  <div class="table-wrap">
+    <table class="data-table" id="attendance-table">
+      <thead><tr><th>STUDENT</th><th>ROLL NUMBER</th><th>DATE</th><th>TIME</th><th>STATUS</th></tr></thead>
+      <tbody>
+      {% for record in records %}
+        <tr data-date="{{ record.date }}" data-search="{{ record.name|lower }} {{ record.roll_no|lower }} {{ record.date }}">
+          <td><span class="student-avatar">{{ record.name[:1]|upper }}</span><strong>{{ record.name }}</strong></td>
+          <td class="muted-cell">{{ record.roll_no }}</td>
+          <td class="muted-cell">{{ record.date }}</td>
+          <td class="muted-cell">{{ record.time }}</td>
+          <td><span class="status-pill"><span></span> Present</span></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p class="no-results" hidden>No records match these filters.</p>
+  </div>
+  {% else %}
+  <div class="empty-state"><span class="empty-icon">◷</span><h3>No attendance records</h3><p>Verified attendance will show up here.</p></div>
+  {% endif %}
+</section>
+{% endblock %}
